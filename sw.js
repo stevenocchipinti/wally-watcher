@@ -1,5 +1,5 @@
 // Bump the version when you change any file, so phones pick up the update.
-const CACHE = 'spot-the-ten-v1';
+const CACHE = 'wally-watcher-v2';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'fonts/baloo2.woff2', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', e => {

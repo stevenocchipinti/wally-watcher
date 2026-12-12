@@ -1,6 +1,6 @@
 {
-  "name": "Spot the ten",
-  "short_name": "Spot the ten",
+  "name": "Wally Watcher",
+  "short_name": "Wally Watcher",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
