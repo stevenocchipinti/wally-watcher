@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Spot the ten</title>
+<meta name="claude:search" content="A one-screen phone checklist for a seek-and-find picture book: five characters in one column and five lost objects in the other, each a big tappable sticker-style tile with a drawn icon. Tap a tile to stamp it found; progress is remembered on the device and a button clears it. Bright sky-blue page with chunky outlined cards like a sticker sheet.">
+<meta name="theme-color" content="#3b82f6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Spot the ten">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+@font-face{font-family:'Baloo 2';font-weight:400 800;font-display:swap;src:url(fonts/baloo2.woff2) format('woff2')}
+:root{color-scheme:light dark;--bg:light-dark(#3b82f6,#0d1f47);--dot:light-dark(#5b98f8,#16306a);--card:light-dark(#fffdf6,#1a2c58);--ink:light-dark(#1b1b1b,#f4f1e6);--line:#14181f;--acc:#ffd23f;--red:#e63946;--green:#1f9d55}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg) radial-gradient(var(--dot) 2px,transparent 2.5px) 0 0/22px 22px;color:var(--ink);font:16px/1.2 "Baloo 2",system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+main{height:100dvh;display:grid;grid-template-rows:auto auto auto 1fr auto;gap:8px;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));max-width:560px;margin:auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px}
+h1{margin:0;font-size:clamp(26px,8vw,38px);font-weight:800;line-height:1.05;color:#fff;text-shadow:3px 3px 0 var(--line);-webkit-text-stroke:1.5px var(--line);paint-order:stroke fill}
+#count{flex:none;font-weight:800;font-size:20px;background:var(--acc);color:var(--line);border:3px solid var(--line);border-radius:999px;padding:2px 14px;box-shadow:0 3px 0 var(--line)}
+.bar{height:14px;border:3px solid var(--line);border-radius:999px;background:var(--card);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:repeating-linear-gradient(-45deg,var(--acc) 0 8px,#ffb703 8px 16px);transition:width .3s}
+.heads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.heads h2{margin:0;text-align:center;font-size:17px;font-weight:800;color:var(--line);background:#fff;border:3px solid var(--line);border-radius:12px 12px 4px 4px;padding:1px 0}
+.heads h2:last-child{background:var(--acc)}
+#grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(5,minmax(0,1fr));grid-auto-flow:column;gap:8px 10px}
+button{font:inherit;cursor:pointer;color:inherit}
+.t{position:relative;display:flex;align-items:center;gap:6px;padding:5px 6px;background:var(--card);border:3px solid var(--line);border-radius:16px;box-shadow:0 5px 0 var(--line);text-align:start;transition:transform .1s,box-shadow .1s;overflow:hidden}
+.t:active{transform:translateY(4px);box-shadow:0 1px 0 var(--line)}
+.t b{flex:none;height:100%;max-height:min(76px,15vw);aspect-ratio:1;border-radius:50%;border:3px solid var(--line);display:grid;place-items:center;background:var(--c)}
+.t svg{width:88%;height:88%}
+.t span{font-weight:800;font-size:clamp(14px,3.9vw,19px);line-height:1.05}
+.t.on{background:light-dark(#dcf5e4,#143a2a)}
+.t.on b{filter:grayscale(.7);opacity:.55}
+.t.on span{opacity:.6}
+.t::after{content:"Found!";position:absolute;inset-inline-end:6px;inset-block-end:6px;font-weight:800;font-size:15px;color:var(--green);border:3px solid var(--green);border-radius:8px;padding:0 6px;rotate:-12deg;background:light-dark(#fff,#0d2419);opacity:0;scale:1.6;transition:opacity .15s,scale .2s cubic-bezier(.3,1.6,.6,1)}
+.t.on::after{opacity:1;scale:1}
+.t:focus-visible,#clear:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#clear{min-height:46px;border:3px solid var(--line);border-radius:14px;background:var(--red);color:#fff;font-weight:800;font-size:18px;box-shadow:0 5px 0 var(--line);transition:transform .1s,box-shadow .1s}
+#clear:active{transform:translateY(4px);box-shadow:0 1px 0 var(--line)}
+#clear.sure{background:var(--acc);color:var(--line)}
+@media(prefers-reduced-motion:reduce){.t,.t::after,.bar i,#clear{transition:none}}
+</style>
+</head>
+<body>
+<main>
+  <header><h1>Find them all!</h1><div id="count" aria-live="polite">0/10</div></header>
+  <div class="bar" aria-hidden="true"><i id="fill"></i></div>
+  <div class="heads"><h2>Characters</h2><h2>Things</h2></div>
+  <div id="grid"></div>
+  <button id="clear" type="button">Clear all</button>
+</main>
+<script>
+{
+const S='stroke="#14181f" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"';
+const face=(skin='#f6c9a0')=>`<circle cx="50" cy="58" r="24" fill="${skin}" ${S}/><circle cx="42" cy="57" r="3.2" fill="#14181f"/><circle cx="58" cy="57" r="3.2" fill="#14181f"/><circle cx="36" cy="65" r="3.5" fill="#f4978e" opacity=".7"/><circle cx="64" cy="65" r="3.5" fill="#f4978e" opacity=".7"/>`;
+const items=[
+ {id:'wally',name:'Wally',c:'#bde0fe',svg:`${face()}<path d="M25 50q2-32 25-32t25 32z" fill="#2a9d8f" ${S}/><path d="M25 50h50" ${S}/><circle cx="50" cy="16" r="7" fill="#ffd23f" ${S}/><path d="M42 68q8 7 16 0" fill="none" ${S}/>`},
+ {id:'wenda',name:'Wenda',c:'#ffc8dd',svg:`<path d="M22 64q-6-44 28-46t28 46q-8-16-28-20t-28 20z" fill="#7a4a2c" ${S}/>${face()}<circle cx="72" cy="30" r="8" fill="#ff7eb6" ${S}/><circle cx="72" cy="30" r="3" fill="#ffd23f"/><path d="M43 69q7 5 14 0" fill="none" ${S}/>`},
+ {id:'odlaw',name:'Odlaw',c:'#cdb4db',svg:`${face('#e9b98f')}<path d="M27 52h46v-7q-23-6-46 0z" fill="#14181f"/><circle cx="41" cy="49" r="3" fill="#fff"/><circle cx="59" cy="49" r="3" fill="#fff"/><path d="M38 69q6-6 12-1q6-5 12 1" fill="#333" ${S}/><path d="M24 40l26-24 26 24z" fill="#5b4b8a" ${S}/>`},
+ {id:'wizard',name:'Wizard Whitebeard',c:'#a2d2ff',svg:`<path d="M30 60q0 34 20 36q20-2 20-36z" fill="#fff" ${S}/>${face()}<path d="M28 46l22-40 22 40z" fill="#3a56c5" ${S}/><path d="M50 22l2 5h5l-4 3 2 5-5-3-5 3 2-5-4-3h5z" fill="#ffd23f"/><path d="M20 46h60" ${S}/>`},
+ {id:'woof',name:"Woof's tail",c:'#ffe5a3',svg:`<path d="M12 86h76" ${S}/><path d="M40 86q-6-30 16-44q14-10 18-24" fill="none" stroke="#14181f" stroke-width="17" stroke-linecap="round"/><path d="M40 86q-6-30 16-44q14-10 18-24" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round"/><path d="M80 10l6-5M84 20h8M70 7l1-6" ${S}/>`},
+ {id:'key',name:'Key',c:'#fff3b0',svg:`<circle cx="30" cy="50" r="16" fill="#ffd23f" ${S}/><circle cx="30" cy="50" r="6" fill="#fff3b0" ${S}/><path d="M46 46h40v8H46z" fill="#ffd23f" ${S}/><path d="M72 54v12h8V54M60 54v8h6v-8" fill="#ffd23f" ${S}/>`},
+ {id:'scroll',name:'Scroll',c:'#ffd6a5',svg:`<path d="M24 26h48v50H28" fill="#f3e2b3" ${S}/><rect x="16" y="20" width="12" height="62" rx="6" fill="#d9a85b" ${S}/><rect x="70" y="18" width="12" height="62" rx="6" fill="#d9a85b" ${S}/><path d="M36 40h26M36 50h26M36 60h18" ${S}/><path d="M50 76v12l6-4 6 4V76" fill="#e63946" ${S}/>`},
+ {id:'binoculars',name:'Binoculars',c:'#caffbf',svg:`<rect x="16" y="34" width="28" height="40" rx="10" fill="#444" ${S}/><rect x="56" y="34" width="28" height="40" rx="10" fill="#444" ${S}/><rect x="42" y="40" width="16" height="16" fill="#666" ${S}/><circle cx="30" cy="66" r="9" fill="#8ecae6" ${S}/><circle cx="70" cy="66" r="9" fill="#8ecae6" ${S}/><rect x="22" y="24" width="16" height="12" fill="#666" ${S}/><rect x="62" y="24" width="16" height="12" fill="#666" ${S}/>`},
+ {id:'camera',name:'Camera',c:'#ffadad',svg:`<path d="M14 36h18l6-10h24l6 10h18v42H14z" fill="#e63946" ${S}/><circle cx="50" cy="56" r="15" fill="#444" ${S}/><circle cx="50" cy="56" r="7" fill="#8ecae6" ${S}/><rect x="70" y="42" width="8" height="6" fill="#ffd23f" ${S}/>`},
+ {id:'bone',name:'Bone',c:'#e9edf2',svg:`<path d="M30 38a10 10 0 1 0-8 16a10 10 0 1 0 12 10l32-4a10 10 0 1 0 12-8a10 10 0 1 0-8-14l-32 4a10 10 0 0 0-8-4z" fill="#fff6dc" ${S}/>`}
+];
+const KEY='spot-ten-v1';
+let done={};
+try{done=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){}};
+const grid=document.getElementById('grid'),count=document.getElementById('count'),fill=document.getElementById('fill'),clear=document.getElementById('clear');
+grid.innerHTML=items.map(i=>`<button class="t" type="button" id="t-${i.id}" data-id="${i.id}" aria-pressed="false" style="--c:${i.c}"><b><svg viewBox="0 0 100 100" aria-hidden="true">${i.svg}</svg></b><span>${i.name}</span></button>`).join('');
+const render=()=>{
+  let n=0;
+  for(const b of grid.children){const on=!!done[b.dataset.id];b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);if(on)n++}
+  count.textContent=n===10?'All found! 🎉':`${n}/10`;
+  fill.style.width=n*10+'%';
+};
+grid.addEventListener('click',e=>{
+  const b=e.target.closest('.t');if(!b)return;
+  const id=b.dataset.id;
+  if(done[id])delete done[id];else done[id]=1;
+  save();render();
+});
+let t;
+const reset=()=>{clear.classList.remove('sure');clear.textContent='Clear all'};
+clear.addEventListener('click',()=>{
+  clearTimeout(t);
+  if(!clear.classList.contains('sure')){clear.classList.add('sure');clear.textContent='Tap again to clear';t=setTimeout(reset,3000);return}
+  done={};save();render();reset();
+});
+render();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
