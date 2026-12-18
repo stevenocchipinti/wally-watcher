@@ -211,7 +211,10 @@ const build=()=>{
   const R=Math.max(C.length,T.length),XR=Math.ceil(X.length/2);
   $('hc').hidden=!C.length;$('ht').hidden=!T.length;
   document.querySelector('.heads').style.display=R?'':'none';
-  const rows=[];if(R)rows.push(`repeat(${R},minmax(56px,88px))`);if(X.length)rows.push(`auto repeat(${XR},minmax(56px,88px))`);
+  // the main rows share the list's full height exactly (--gh is kept up to date below);
+  // extras use the same tile size and carry on below it, so only they cause scrolling
+  const n=R||XR,rh=`max(56px,calc((var(--gh,540px) - 6px - ${(n-1)*8}px) / ${n}))`;
+  const rows=[];if(R)rows.push(`repeat(${R},${rh})`);if(X.length)rows.push(`auto repeat(${XR},${rh})`);
   grid.style.gridTemplateRows=rows.join(' ')||'1fr';
   let h=C.map((it,i)=>tile(it,`${i+1}/1`)).join('')+T.map((it,i)=>tile(it,`${i+1}/2`)).join('');
   if(X.length)h+=`<h2 class="xh" style="grid-row:${R+1}">Extras <small data-g="x"></small></h2>`+X.map((it,i)=>tile(it,`${R+2+Math.floor(i/2)}/${i%2+1}`)).join('');
@@ -288,6 +291,7 @@ $('xminus').addEventListener('click',()=>setCount(cfg.count-1));
 $('xplus').addEventListener('click',()=>{setCount(cfg.count+1);const inp=$('xname-'+cfg.count);if(inp)inp.scrollIntoView({block:'nearest'})});
 $('reset').addEventListener('click',()=>{const s=cfg.sound;cfg=defaults();cfg.sound=s;prune();drawSettings();build();sfx.tap()});
 
+new ResizeObserver(()=>grid.style.setProperty('--gh',grid.clientHeight+'px')).observe(grid);
 build();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
