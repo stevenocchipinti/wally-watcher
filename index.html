@@ -144,6 +144,14 @@ let done=load(KEY,{});
 const defaults=()=>({off:{},count:0,names:[],sound:true});
 let cfg=Object.assign(defaults(),load(CFG,{}));
 const saveDone=()=>store(KEY,done),saveCfg=()=>store(CFG,cfg);
+// forget the names and ticks of extras beyond the current count, so re-adding one starts blank
+const prune=()=>{
+  if(!Array.isArray(cfg.names))cfg.names=[];
+  cfg.names.length=Math.min(cfg.names.length,cfg.count);
+  for(const k in done)if(/^x\d+$/.test(k)&&+k.slice(1)>cfg.count)delete done[k];
+  saveCfg();saveDone();
+};
+prune();
 
 const $=id=>document.getElementById(id);
 const grid=$('grid'),count=$('count'),fill=$('fill'),clear=$('clear'),sheet=$('sheet');
@@ -227,12 +235,19 @@ grid.addEventListener('click',e=>{
   saveDone();mark();
 });
 
-let t;
-const resetClear=()=>{clear.classList.remove('sure');clear.textContent='Clear all'};
+// tap 1 asks, tap 2 clears the ticks, tap 3 (within a few seconds) also removes the extras
+let t,stage=0;
+const resetClear=()=>{stage=0;clear.classList.remove('sure');clear.textContent='Clear all'};
+const arm=(text,ms)=>{clear.classList.add('sure');clear.textContent=text;t=setTimeout(resetClear,ms)};
 clear.addEventListener('click',()=>{
   clearTimeout(t);
-  if(!clear.classList.contains('sure')){sfx.tap();clear.classList.add('sure');clear.textContent='Tap again to clear';t=setTimeout(resetClear,3000);return}
-  done={};saveDone();mark();resetClear();sfx.clear();
+  if(stage===0){stage=1;sfx.tap();arm('Tap again to clear',3000);return}
+  if(stage===1){
+    done={};saveDone();mark();sfx.clear();
+    if(cfg.count){stage=2;arm('Cleared! Tap again to remove extras',4000)}else resetClear();
+    return;
+  }
+  cfg.count=0;cfg.names=[];saveCfg();build();resetClear();sfx.clear();
 });
 
 /* ---------- settings ---------- */
@@ -266,10 +281,10 @@ sheet.addEventListener('change',e=>{
   if(c.id==='snd'){cfg.sound=c.checked;saveCfg();sfx.tap();return}
   if(c.dataset.id){if(c.checked)delete cfg.off[c.dataset.id];else cfg.off[c.dataset.id]=1;saveCfg();build();sfx.tap()}
 });
-const setCount=n=>{cfg.count=Math.max(0,Math.min(MAXX,n));saveCfg();drawNames();build();sfx.tap()};
+const setCount=n=>{cfg.count=Math.max(0,Math.min(MAXX,n));prune();drawNames();build();sfx.tap()};
 $('xminus').addEventListener('click',()=>setCount(cfg.count-1));
 $('xplus').addEventListener('click',()=>{setCount(cfg.count+1);const inp=$('xname-'+cfg.count);if(inp)inp.scrollIntoView({block:'nearest'})});
-$('reset').addEventListener('click',()=>{const s=cfg.sound;cfg=defaults();cfg.sound=s;saveCfg();drawSettings();build();sfx.tap()});
+$('reset').addEventListener('click',()=>{const s=cfg.sound;cfg=defaults();cfg.sound=s;prune();drawSettings();build();sfx.tap()});
 
 build();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
