@@ -46,10 +46,18 @@ button{font:inherit;cursor:pointer;color:inherit}
 .t b{flex:none;height:100%;max-height:min(58px,14vw);aspect-ratio:1;border-radius:50%;border:3px solid var(--line);display:grid;place-items:center;background:var(--c)}
 .t b{overflow:hidden}
 .t svg{width:88%;height:88%;overflow:visible}
-.t span{font-weight:800;font-size:clamp(14px,3.8vw,18px);line-height:1.05;overflow-wrap:anywhere}
+.t{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+.t .nm{font-weight:800;font-size:clamp(14px,3.8vw,18px);line-height:1.05;overflow-wrap:anywhere}
+.t .tx{flex:1;display:grid;gap:3px}
+.t .q{display:flex;align-items:center;gap:6px}
+.t .q em{flex:1;height:9px;border:2px solid var(--line);border-radius:999px;background:light-dark(#efe9d8,#0f1d3d);overflow:hidden}
+.t .q i{display:block;height:100%;width:0;background:var(--green);transition:width .2s}
+.t .q small{flex:none;font-weight:800;font-size:13px;line-height:1}
+.t.bump .q small{animation:pop .3s cubic-bezier(.3,1.6,.6,1)}
 .t.on{background:light-dark(#dcf5e4,#143a2a)}
 .t.on b{filter:grayscale(.7);opacity:.55}
-.t.on span{opacity:.6}
+.t.on .nm{opacity:.6}
+.t.on .q{visibility:hidden}
 .t::after{content:"Found!";position:absolute;inset-inline-end:5px;inset-block-end:4px;font-weight:800;font-size:13px;color:var(--green);border:3px solid var(--green);border-radius:8px;padding:0 6px;rotate:-12deg;background:light-dark(#fff,#0d2419);opacity:0;scale:1.6;transition:opacity .15s,scale .2s cubic-bezier(.3,1.6,.6,1)}
 .t.on::after{opacity:1;scale:1}
 button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
@@ -78,14 +86,18 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
 .step button:disabled{opacity:.4;cursor:default}
 #xn{font-size:28px;font-weight:800;min-width:2ch;text-align:center}
 #xnames{display:grid;gap:8px;margin-top:8px}
-#xnames label{display:flex;align-items:center;gap:8px;font-weight:800}
+#xnames .xr{display:flex;align-items:center;gap:8px;font-weight:800}
+#xnames .qs{display:flex;align-items:center;gap:4px;flex:none}
+#xnames .qs button{min-width:36px;min-height:44px;border:3px solid var(--line);border-radius:10px;background:var(--acc);color:var(--line);font-weight:800;font-size:20px;box-shadow:0 3px 0 var(--line);padding:0}
+#xnames .qs button:disabled{opacity:.4;cursor:default}
+#xnames .qs output{min-width:3ch;text-align:center;font-size:18px}
 #xnames input{flex:1;font:600 16px system-ui,sans-serif;min-height:44px;padding:6px 10px;border:3px solid var(--line);border-radius:10px;background:light-dark(#fff,#0f1d3d);color:var(--ink)}
 .foot{display:flex;gap:10px;margin-top:16px}
 .foot button{flex:1;min-height:48px;border:3px solid var(--line);border-radius:14px;font-weight:800;font-size:17px;box-shadow:0 4px 0 var(--line)}
 #reset{background:light-dark(#fff,#24365f)}
 #done{background:var(--green);color:#fff}
 .pbtn{font-size:17px;padding:0 14px;background:var(--green);color:#fff}
-@media(prefers-reduced-motion:reduce){.t,.t::after,.bar i,#clear,.sw,.sw::before{transition:none}.panel,#count.win{animation:none}}
+@media(prefers-reduced-motion:reduce){.t,.t::after,.bar i,.t .q i,#clear,.sw,.sw::before{transition:none}.panel,#count.win,.t.bump .q small{animation:none}}
 </style>
 </head>
 <body>
@@ -109,7 +121,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
     <h3>Things</h3>
     <div class="rows" id="stt"></div>
     <h3>Extra challenges</h3>
-    <p>Add your own things to find. Give each one a name.</p>
+    <p>Add your own things to find. Give each a name, and use × to set how many to find. On the list, tap a counted tile to add one, tap it once it’s full to start again, or hold it to take one off.</p>
     <div class="step"><button id="xminus" type="button" aria-label="One fewer extra">−</button><span id="xn" aria-live="polite">0</span><button id="xplus" type="button" aria-label="One more extra">+</button></div>
     <div id="xnames"></div>
     <h3>Sound</h3>
@@ -144,13 +156,16 @@ const KEY='spot-ten-v1',CFG='wally-watcher-settings-v1';
 const load=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v&&typeof v==='object'?v:d}catch(e){return d}};
 const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let done=load(KEY,{});
-const defaults=()=>({off:{},count:0,names:[],sound:true});
+const defaults=()=>({off:{},count:0,names:[],qty:[],sound:true});
+const MAXQ=99;
 let cfg=Object.assign(defaults(),load(CFG,{}));
 const saveDone=()=>store(KEY,done),saveCfg=()=>store(CFG,cfg);
 // forget the names and ticks of extras beyond the current count, so re-adding one starts blank
 const prune=()=>{
   if(!Array.isArray(cfg.names))cfg.names=[];
   cfg.names.length=Math.min(cfg.names.length,cfg.count);
+  if(!Array.isArray(cfg.qty))cfg.qty=[];
+  cfg.qty.length=Math.min(cfg.qty.length,cfg.count);
   for(const k in done)if(/^x\d+$/.test(k)&&+k.slice(1)>cfg.count)delete done[k];
   saveCfg();saveDone();
 };
@@ -176,6 +191,7 @@ const tone=(f,at,dur,type='triangle',vol=.2,to)=>{
 const sfx={
   tick(){tone(660,0,.09);tone(990,.07,.16)},
   untick(){tone(520,0,.08);tone(360,.06,.14)},
+  step(f){tone(520+440*f,0,.1,'triangle',.16)},
   tap(){tone(820,0,.06,'sine',.12)},
   clear(){tone(760,0,.32,'triangle',.14,200)},
   win(){[523,659,784,1047].forEach((f,i)=>tone(f,i*.09,.2));[523,659,784,1047].forEach(f=>tone(f,.4,.8,'triangle',.07))}
@@ -202,9 +218,13 @@ const confetti=()=>{
 };
 
 /* ---------- list ---------- */
+// how many of an item must be found: extras can ask for more than one
+const qtyOf=id=>{const m=/^x(\d+)$/.exec(id);return m?Math.max(1,Math.min(MAXQ,cfg.qty[m[1]-1]|0||1)):1};
+const got=id=>Math.min(+done[id]||0,qtyOf(id));
+const isOn=id=>got(id)>=qtyOf(id);
 const extras=()=>Array.from({length:cfg.count},(_,i)=>({id:'x'+(i+1),g:'x',name:(cfg.names[i]||'').trim()||`Extra ${i+1}`,c:XC[i%XC.length],svg:starSvg(i+1)}));
 const active=()=>[...items.filter(i=>!cfg.off[i.id]),...extras()];
-const tile=(it,area)=>`<button class="t" type="button" id="t-${it.id}" data-id="${it.id}" aria-pressed="false" style="--c:${it.c};grid-area:${area}"><b><svg viewBox="0 0 100 100" aria-hidden="true">${it.svg}</svg></b><span>${esc(it.name)}</span></button>`;
+const tile=(it,area)=>`<button class="t" type="button" id="t-${it.id}" data-id="${it.id}" aria-pressed="false" style="--c:${it.c};grid-area:${area}"><b><svg viewBox="0 0 100 100" aria-hidden="true">${it.svg}</svg></b><span class="tx"><span class="nm">${esc(it.name)}</span>${qtyOf(it.id)>1?'<span class="q"><em><i></i></em><small></small></span>':''}</span></button>`;
 
 const build=()=>{
   const C=items.filter(i=>i.g==='c'&&!cfg.off[i.id]),T=items.filter(i=>i.g==='t'&&!cfg.off[i.id]),X=extras();
@@ -221,24 +241,51 @@ const build=()=>{
   grid.innerHTML=h||'<p class="empty">Nothing to find yet. Tap the cog to choose what goes on the list.</p>';
   mark();
 };
-const status=()=>{const a=active();return{total:a.length,n:a.filter(i=>done[i.id]).length}};
+const status=()=>{const a=active();return{total:a.length,n:a.filter(i=>isOn(i.id)).length,part:a.reduce((s,i)=>s+got(i.id)/qtyOf(i.id),0)}};
 const mark=()=>{
-  for(const b of grid.querySelectorAll('.t')){const on=!!done[b.dataset.id];b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}
-  const {n,total}=status();
+  for(const b of grid.querySelectorAll('.t')){
+    const id=b.dataset.id,on=isOn(id);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);
+    const q=b.querySelector('.q');
+    if(q){const v=got(id),Q=qtyOf(id);q.querySelector('i').style.width=v/Q*100+'%';q.querySelector('small').textContent=`${v}/${Q}`;b.setAttribute('aria-label',`${b.querySelector('.nm').textContent}, ${v} of ${Q} found`)}
+  }
+  const {n,total,part}=status();
   count.textContent=`${n}/${total}`;
-  for(const el of document.querySelectorAll('small[data-g]')){const g=active().filter(i=>i.g===el.dataset.g);el.textContent=`${g.filter(i=>done[i.id]).length}/${g.length}`}
-  fill.style.width=total?n/total*100+'%':'0';
+  for(const el of document.querySelectorAll('small[data-g]')){const g=active().filter(i=>i.g===el.dataset.g);el.textContent=`${g.filter(i=>isOn(i.id)).length}/${g.length}`}
+  // the big bar counts part-found extras too, so each counted tap moves it a little
+  fill.style.width=total?part/total*100+'%':'0';
 };
 
+const bump=b=>{b.classList.remove('bump');void b.offsetWidth;b.classList.add('bump')};
+// tap: add one (a single item just flips to found); tap a full tile: start it again from zero
 grid.addEventListener('click',e=>{
   const b=e.target.closest('.t');if(!b)return;
-  const id=b.dataset.id;
-  if(done[id]){delete done[id];sfx.untick()}else{done[id]=1;
-    const {n,total}=status();
-    if(n===total){sfx.win();confetti();count.classList.remove('win');void count.offsetWidth;count.classList.add('win')}else sfx.tick();
+  if(held){held=false;return}
+  const id=b.dataset.id,Q=qtyOf(id),v=got(id);
+  if(v>=Q){delete done[id];sfx.untick()}
+  else{done[id]=v+1;bump(b);
+    if(v+1<Q)sfx.step((v+1)/Q);
+    else{const {n,total}=status();
+      if(n===total){sfx.win();confetti();count.classList.remove('win');void count.offsetWidth;count.classList.add('win')}else sfx.tick()}
   }
   saveDone();mark();
 });
+// hold a tile to take one off (fixes a mis-tap without starting over)
+let hold,held=false,hx,hy;
+const stopHold=()=>clearTimeout(hold);
+grid.addEventListener('pointerdown',e=>{
+  const b=e.target.closest('.t');held=false;stopHold();if(!b)return;
+  hx=e.clientX;hy=e.clientY;
+  hold=setTimeout(()=>{
+    const id=b.dataset.id,v=got(id);if(!v)return;
+    held=true;
+    if(v>1)done[id]=v-1;else delete done[id];
+    sfx.untick();try{navigator.vibrate&&navigator.vibrate(20)}catch(e){}
+    saveDone();mark();bump(b);
+  },550);
+});
+grid.addEventListener('pointermove',e=>{if(Math.hypot(e.clientX-hx,e.clientY-hy)>10)stopHold()});
+for(const ev of ['pointerup','pointercancel','pointerleave'])grid.addEventListener(ev,stopHold);
+grid.addEventListener('contextmenu',e=>{if(e.target.closest('.t'))e.preventDefault()});
 
 // tap 1 asks, tap 2 clears the ticks, tap 3 (within a few seconds) also removes the extras
 let t,stage=0;
@@ -252,7 +299,7 @@ clear.addEventListener('click',()=>{
     if(cfg.count){stage=2;arm('Cleared! Tap again to remove extras',4000)}else resetClear();
     return;
   }
-  cfg.count=0;cfg.names=[];saveCfg();build();resetClear();sfx.clear();
+  cfg.count=0;cfg.names=[];cfg.qty=[];saveCfg();build();resetClear();sfx.clear();
 });
 
 /* ---------- settings ---------- */
@@ -261,9 +308,19 @@ const drawNames=()=>{
   $('xn').textContent=cfg.count;$('xminus').disabled=cfg.count<=0;$('xplus').disabled=cfg.count>=MAXX;
   const box=$('xnames'),have=box.children.length;
   for(let i=have;i<cfg.count;i++){
-    const l=document.createElement('label');l.innerHTML=`<span>${i+1}.</span><input type="text" maxlength="40" placeholder="Extra ${i+1}" id="xname-${i+1}">`;
+    const l=document.createElement('div');l.className='xr';
+    l.innerHTML=`<label for="xname-${i+1}">${i+1}.</label><input type="text" maxlength="40" placeholder="Extra ${i+1}" id="xname-${i+1}"><span class="qs"><button type="button" aria-label="Find fewer of extra ${i+1}">−</button><output aria-live="polite"></output><button type="button" aria-label="Find more of extra ${i+1}">+</button></span>`;
     const inp=l.querySelector('input');inp.value=cfg.names[i]||'';
     inp.addEventListener('input',()=>{cfg.names[i]=inp.value;saveCfg();build()});
+    const [dn,up]=l.querySelectorAll('.qs button'),out=l.querySelector('output');
+    const show=()=>{const q=qtyOf('x'+(i+1));out.textContent='×'+q;dn.disabled=q<=1;up.disabled=q>=MAXQ};
+    const setQ=d=>{
+      for(let k=cfg.qty.length;k<i;k++)cfg.qty[k]=1;
+      cfg.qty[i]=Math.max(1,Math.min(MAXQ,qtyOf('x'+(i+1))+d));
+      const id='x'+(i+1);if(done[id]>cfg.qty[i])done[id]=cfg.qty[i];
+      saveCfg();saveDone();show();build();sfx.tap();
+    };
+    dn.addEventListener('click',()=>setQ(-1));up.addEventListener('click',()=>setQ(1));show();
     box.appendChild(l);
   }
   while(box.children.length>cfg.count)box.lastChild.remove();
