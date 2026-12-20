@@ -113,7 +113,8 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
 .ph h2{margin:0;font-size:26px;font-weight:800}
 .panel h3{margin:14px 0 4px;font-size:18px;font-weight:800}
 .panel p{margin:0 0 6px;color:var(--soft);font-size:15px;font-family:system-ui,sans-serif}
-.rows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}
+.row small{display:block;font-weight:400;font-size:14px;color:var(--soft);font-family:system-ui,sans-serif;line-height:1.25;padding-bottom:6px}
+.row>span:first-child{padding-top:6px}
 .row{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;font-weight:600;font-size:17px;cursor:pointer;border-bottom:2px dashed light-dark(#e3dccb,#2c3f6e)}
 .sw{appearance:none;flex:none;width:48px;height:28px;margin:0;border:3px solid var(--line);border-radius:999px;background:light-dark(#d6d2c4,#3a4a73);position:relative;cursor:pointer;transition:background .15s}
 .sw::before{content:"";box-sizing:border-box;position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;border:2px solid var(--line);transition:translate .15s}
@@ -156,10 +157,8 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
 <div id="sheet" hidden>
   <div class="panel" role="dialog" aria-modal="true" aria-labelledby="st">
     <div class="ph"><h2 id="st">Settings</h2><button class="pbtn" id="close" type="button">Done</button></div>
-    <h3>Characters</h3>
-    <div class="rows" id="sc"></div>
-    <h3>Things</h3>
-    <div class="rows" id="stt"></div>
+    <h3>What to find</h3>
+    <div id="sg"></div>
     <h3>Extra challenges</h3>
     <p>Name your own things to find, and set how many. Hold a tile to take one off.</p>
     <div id="xnames"></div>
@@ -423,7 +422,13 @@ clear.addEventListener('click',()=>{
 });
 
 /* ---------- settings ---------- */
-const sw=it=>`<label class="row"><span>${esc(it.name)}</span><input class="sw" type="checkbox" data-id="${it.id}" ${cfg.off[it.id]?'':'checked'}></label>`;
+// the list is switched on in three chunks: Wally, his friends, and the things
+const GROUPS=[
+  {name:'Wally',ids:['wally']},
+  {name:'His friends',ids:items.filter(i=>i.g==='c'&&i.id!=='wally').map(i=>i.id)},
+  {name:'Things',ids:items.filter(i=>i.g==='t').map(i=>i.id)},
+];
+const sw=(g,k)=>`<label class="row"><span>${g.name}${g.ids.length>1?`<small>${g.ids.map(id=>esc(items.find(i=>i.id===id).name)).join(', ')}</small>`:''}</span><input class="sw" type="checkbox" data-grp="${k}" ${g.ids.some(id=>!cfg.off[id])?'checked':''}></label>`;
 const BIN=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14l-1.2 13H6.2zM3.5 7h17M9 7V4h6v3M10 11v6M14 11v6" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 // take one extra out of the middle: later extras move up a place, keeping their names, amounts and progress
 const removeExtra=i=>{
@@ -456,8 +461,7 @@ const drawNames=()=>{
   }
 };
 const drawSettings=()=>{
-  $('sc').innerHTML=items.filter(i=>i.g==='c').map(sw).join('');
-  $('stt').innerHTML=items.filter(i=>i.g==='t').map(sw).join('');
+  $('sg').innerHTML=GROUPS.map(sw).join('');
   $('snd').checked=cfg.sound;$('duo').checked=cfg.duo;
   drawNames();
 };
@@ -472,7 +476,7 @@ sheet.addEventListener('change',e=>{
   const c=e.target;
   if(c.id==='duo'){cfg.duo=c.checked;saveCfg();document.body.classList.toggle('duo',cfg.duo);sfx.tap();return}
   if(c.id==='snd'){cfg.sound=c.checked;saveCfg();sfx.tap();return}
-  if(c.dataset.id){if(c.checked)delete cfg.off[c.dataset.id];else cfg.off[c.dataset.id]=1;saveCfg();build();sfx.tap()}
+  if(c.dataset.grp){for(const id of GROUPS[c.dataset.grp].ids){if(c.checked)delete cfg.off[id];else cfg.off[id]=1}saveCfg();build();sfx.tap()}
 });
 $('xadd').addEventListener('click',()=>{
   if(cfg.count>=MAXX)return;
