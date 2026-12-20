@@ -33,9 +33,16 @@ h1{margin:0;white-space:nowrap;margin-inline-end:auto;font-size:clamp(24px,7.6vw
 .bar i{display:block;height:100%;width:0;background:repeating-linear-gradient(-45deg,var(--acc) 0 8px,#ffb703 8px 16px);transition:width .3s}
 .heads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .heads h2,.xh{display:flex;align-items:center;gap:6px;margin:0;padding-inline:4px;font-size:17px;font-weight:800;line-height:1;color:#fff;-webkit-text-stroke:1px var(--line);paint-order:stroke fill;text-shadow:2px 2px 0 var(--line)}
-.heads h2 small,.xh small{font-size:13px;-webkit-text-stroke:0;text-shadow:none;color:var(--line);background:#fff;border:2px solid var(--line);border-radius:999px;padding:2px 7px 1px}
-.heads h2:last-child small{background:var(--acc)}
-.xh small{background:#ffd6a5}
+.heads h2,.xh{position:relative;transition:color .3s}
+.heads h2 small,.xh small{transition:background .3s,color .3s;font-size:13px;-webkit-text-stroke:0;text-shadow:none;color:var(--line);background:#fff;border:2px solid var(--line);border-radius:999px;padding:2px 7px 1px}
+.heads h2.done,.xh.done{color:var(--acc)}
+.heads h2.done small,.xh.done small{background:var(--green);color:#fff}
+.heads h2.done small::before,.xh.done small::before{content:"✓ "}
+.cheer{animation:cheer .7s cubic-bezier(.3,1.6,.6,1)}
+@keyframes cheer{0%{scale:1;rotate:0deg}30%{scale:1.22;rotate:-4deg}55%{rotate:3deg}100%{scale:1;rotate:0deg}}
+.spark{position:absolute;width:9px;height:9px;margin:-4.5px;border:2px solid var(--line);background:var(--acc);rotate:45deg;pointer-events:none;animation:spark .7s ease-out forwards}
+.spark:nth-child(even){background:#fff}
+@keyframes spark{from{transform:rotate(var(--a)) translateX(4px);opacity:1}to{transform:rotate(var(--a)) translateX(34px);opacity:0}}
 .heads h2[hidden]{display:flex;visibility:hidden}
 .xh{grid-column:1/-1;align-self:end;padding-top:6px}
 #grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px;align-content:start;overflow-y:auto;padding-bottom:6px;margin-bottom:-6px}
@@ -60,6 +67,15 @@ button{font:inherit;cursor:pointer;color:inherit}
 .t.on .q{visibility:hidden}
 .t::after{content:"Found!";position:absolute;inset-inline-end:5px;inset-block-end:4px;font-weight:800;font-size:13px;color:var(--green);border:3px solid var(--green);border-radius:8px;padding:0 6px;rotate:-12deg;background:light-dark(#fff,#0d2419);opacity:0;scale:1.6;transition:opacity .15s,scale .2s cubic-bezier(.3,1.6,.6,1)}
 .t.on::after{opacity:1;scale:1}
+body.duo .t{touch-action:pan-y}
+.t.one{outline:3px dashed #fff;outline-offset:2px}
+.t.duo{background-image:linear-gradient(light-dark(#ffe58a,#5c4c12),light-dark(#ffe58a,#5c4c12));background-repeat:no-repeat;animation:duo var(--duo-ms) linear forwards}
+@keyframes duo{from{background-size:0 100%}to{background-size:100% 100%}}
+.t .hint{position:absolute;inset:0;display:grid;place-items:center;padding:4px;text-align:center;background:light-dark(rgb(255 253 246/.94),rgb(26 44 88/.94));font-weight:800;font-size:clamp(14px,3.8vw,17px);opacity:0;pointer-events:none}
+.t.nudge{animation:shake .35s}
+.t.nudge .hint{animation:hint 1.6s}
+@keyframes shake{25%{translate:-5px 0}50%{translate:5px 0}75%{translate:-3px 0}}
+@keyframes hint{0%,100%{opacity:0}10%,75%{opacity:1}}
 button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #clear{min-height:42px;border:3px solid var(--line);border-radius:999px;background:var(--red);color:#fff;font-weight:800;font-size:16px;box-shadow:0 4px 0 var(--line);transition:transform .1s,box-shadow .1s}
 #clear:active,#gear:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
@@ -99,7 +115,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
 #reset{background:light-dark(#fff,#24365f)}
 #done{background:var(--green);color:#fff}
 .pbtn{font-size:17px;padding:0 14px;background:var(--green);color:#fff}
-@media(prefers-reduced-motion:reduce){.t,.t::after,.bar i,.t .q i,#clear,.sw,.sw::before{transition:none}.panel,#count.win,.t.bump .q small{animation:none}}
+@media(prefers-reduced-motion:reduce){.t,.t::after,.bar i,.t .q i,#clear,.sw,.sw::before{transition:none}.panel,#count.win,.t.bump .q small,.cheer,.t.nudge,.t.nudge .hint{animation:none}.spark{display:none}.t.duo{animation:none;background-size:100% 100%}}
 </style>
 </head>
 <body>
@@ -126,6 +142,9 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
     <p>Name your own things to find, and set how many. Hold a tile to take one off.</p>
     <div id="xnames"></div>
     <button id="xadd" type="button">+ Add an extra</button>
+    <h3>Playing together</h3>
+    <label class="row"><span>Two-player mode</span><input class="sw" type="checkbox" id="duo"></label>
+    <p>Both players keep a finger on a tile for a moment to tick it.</p>
     <h3>Sound</h3>
     <label class="row"><span>Sound effects</span><input class="sw" type="checkbox" id="snd"></label>
     <div class="foot"><button id="reset" type="button">Reset settings</button><button id="done" type="button">Done</button></div>
@@ -158,7 +177,7 @@ const KEY='spot-ten-v1',CFG='wally-watcher-settings-v1';
 const load=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v&&typeof v==='object'?v:d}catch(e){return d}};
 const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let done=load(KEY,{});
-const defaults=()=>({off:{},count:0,names:[],qty:[],sound:true});
+const defaults=()=>({off:{},count:0,names:[],qty:[],sound:true,duo:false});
 const MAXQ=99;
 let cfg=Object.assign(defaults(),load(CFG,{}));
 const saveDone=()=>store(KEY,done),saveCfg=()=>store(CFG,cfg);
@@ -196,6 +215,8 @@ const sfx={
   step(f){tone(520+440*f,0,.1,'triangle',.16)},
   tap(){tone(820,0,.06,'sine',.12)},
   clear(){tone(760,0,.32,'triangle',.14,200)},
+  group(){[659,784,988,1319].forEach((f,i)=>tone(f,i*.07,.18,'triangle',.17))},
+  nope(){tone(330,0,.1,'sine',.14);tone(300,.11,.14,'sine',.12)},
   win(){[523,659,784,1047].forEach((f,i)=>tone(f,i*.09,.2));[523,659,784,1047].forEach(f=>tone(f,.4,.8,'triangle',.07))}
 };
 
@@ -240,11 +261,21 @@ const build=()=>{
   grid.style.gridTemplateRows=rows.join(' ')||'1fr';
   let h=C.map((it,i)=>tile(it,`${i+1}/1`)).join('')+T.map((it,i)=>tile(it,`${i+1}/2`)).join('');
   if(X.length)h+=`<h2 class="xh" style="grid-row:${R+1}">Extras <small data-g="x"></small></h2>`+X.map((it,i)=>tile(it,`${R+2+Math.floor(i/2)}/${i%2+1}`)).join('');
+  pts.clear();stopDuo();
   grid.innerHTML=h||'<p class="empty">Nothing to find yet. Tap the cog to choose what goes on the list.</p>';
   mark();
 };
 const status=()=>{const a=active();return{total:a.length,n:a.filter(i=>isOn(i.id)).length,part:a.reduce((s,i)=>s+got(i.id)/qtyOf(i.id),0)}};
-const mark=()=>{
+// remember which groups were complete, so a tap that finishes one can celebrate it
+let gDone={};
+const cheer=h=>{
+  h.classList.remove('cheer');void h.offsetWidth;h.classList.add('cheer');
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const sm=h.querySelector('small'),x=sm.offsetLeft+sm.offsetWidth/2,y=sm.offsetTop+sm.offsetHeight/2;
+  for(let i=0;i<8;i++){const p=document.createElement('i');p.className='spark';p.style.cssText=`left:${x}px;top:${y}px;--a:${i*45+20}deg`;h.appendChild(p);setTimeout(()=>p.remove(),800)}
+};
+const mark=(celebrate=false)=>{
+  let cheered=false;
   for(const b of grid.querySelectorAll('.t')){
     const id=b.dataset.id,on=isOn(id);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);
     const q=b.querySelector('.q');
@@ -252,30 +283,75 @@ const mark=()=>{
   }
   const {n,total,part}=status();
   count.textContent=`${n}/${total}`;
-  for(const el of document.querySelectorAll('small[data-g]')){const g=active().filter(i=>i.g===el.dataset.g);el.textContent=`${g.filter(i=>isOn(i.id)).length}/${g.length}`}
+  for(const el of document.querySelectorAll('small[data-g]')){
+    const k=el.dataset.g,g=active().filter(i=>i.g===k),f=g.filter(i=>isOn(i.id)).length,full=g.length>0&&f===g.length;
+    el.textContent=`${f}/${g.length}`;el.parentNode.classList.toggle('done',full);
+    if(full&&celebrate&&gDone[k]===false){cheer(el.parentNode);cheered=true}
+    gDone[k]=full;
+  }
   // the big bar counts part-found extras too, so each counted tap moves it a little
   fill.style.width=total?part/total*100+'%':'0';
+  return cheered;
 };
 
 const bump=b=>{b.classList.remove('bump');void b.offsetWidth;b.classList.add('bump')};
-// tap: add one (a single item just flips to found); tap a full tile: start it again from zero
+// add one find to a tile (a single item just flips to found)
+const addOne=b=>{
+  const id=b.dataset.id,Q=qtyOf(id),v=got(id);if(v>=Q)return;
+  done[id]=v+1;bump(b);saveDone();
+  const groupDone=mark(true);
+  if(v+1<Q)return sfx.step((v+1)/Q);
+  const {n,total}=status();
+  if(n===total){sfx.win();confetti();count.classList.remove('win');void count.offsetWidth;count.classList.add('win')}
+  else groupDone?sfx.group():sfx.tick();
+};
+const nudge=b=>{
+  if(!b.querySelector('.hint'))b.insertAdjacentHTML('beforeend','<span class="hint" aria-hidden="true">Both hold it together!</span>');
+  b.classList.remove('nudge');void b.offsetWidth;b.classList.add('nudge');sfx.nope();
+};
+// tap: add one; tap a full tile: start it again from zero.
+// In two-player mode a one-finger tap only explains what to do (a mouse or keyboard still works, for grown-ups)
+let lastType='mouse',quiet=0;
 grid.addEventListener('click',e=>{
   const b=e.target.closest('.t');if(!b)return;
   if(held){held=false;return}
-  const id=b.dataset.id,Q=qtyOf(id),v=got(id);
-  if(v>=Q){delete done[id];sfx.untick()}
-  else{done[id]=v+1;bump(b);
-    if(v+1<Q)sfx.step((v+1)/Q);
-    else{const {n,total}=status();
-      if(n===total){sfx.win();confetti();count.classList.remove('win');void count.offsetWidth;count.classList.add('win')}else sfx.tick()}
-  }
-  saveDone();mark();
+  if(performance.now()<quiet)return;
+  const id=b.dataset.id;
+  if(isOn(id)){delete done[id];sfx.untick();saveDone();mark();return}
+  if(cfg.duo&&e.detail>0&&lastType!=='mouse')return nudge(b);
+  addOne(b);
 });
+
+/* ---------- two-player mode: two fingers on one tile, held for a moment ---------- */
+const DUO_MS=800;
+document.documentElement.style.setProperty('--duo-ms',DUO_MS+'ms');
+const pts=new Map();// touching pointer -> tile
+let duo=null,duoT,pair=false;
+const onTile=b=>{let n=0;for(const x of pts.values())if(x===b)n++;return n};
+const touchMarks=()=>{for(const b of grid.querySelectorAll('.t'))b.classList.toggle('one',onTile(b)===1&&!isOn(b.dataset.id))};
+const stopDuo=()=>{clearTimeout(duoT);if(duo)duo.classList.remove('duo');duo=null};
+const startDuo=b=>{
+  duo=b;b.classList.add('duo');sfx.tap();
+  duoT=setTimeout(()=>{const t=duo;stopDuo();addOne(t);touchMarks();try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}},DUO_MS);
+};
+const lift=e=>{
+  if(!pts.delete(e.pointerId))return;
+  if(duo&&onTile(duo)<2)stopDuo();
+  // the lift after a two-finger hold also sends a click: ignore it
+  if(!pts.size&&pair){pair=false;quiet=performance.now()+450}
+  touchMarks();
+};
+for(const ev of ['pointerup','pointercancel'])grid.addEventListener(ev,lift);
 // hold a tile to take one off (fixes a mis-tap without starting over)
 let hold,held=false,hx,hy;
 const stopHold=()=>clearTimeout(hold);
 grid.addEventListener('pointerdown',e=>{
-  const b=e.target.closest('.t');held=false;stopHold();if(!b)return;
+  const b=e.target.closest('.t');lastType=e.pointerType;
+  if(cfg.duo&&b&&e.pointerType!=='mouse'){
+    pts.set(e.pointerId,b);touchMarks();
+    if(onTile(b)>=2){stopHold();pair=true;if(!duo&&!isOn(b.dataset.id))startDuo(b);return}
+  }
+  held=false;stopHold();if(!b)return;
   hx=e.clientX;hy=e.clientY;
   hold=setTimeout(()=>{
     const id=b.dataset.id,v=got(id);if(!v)return;
@@ -340,7 +416,7 @@ const drawNames=()=>{
 const drawSettings=()=>{
   $('sc').innerHTML=items.filter(i=>i.g==='c').map(sw).join('');
   $('stt').innerHTML=items.filter(i=>i.g==='t').map(sw).join('');
-  $('snd').checked=cfg.sound;
+  $('snd').checked=cfg.sound;$('duo').checked=cfg.duo;
   drawNames();
 };
 const openS=()=>{drawSettings();sheet.hidden=false;$('close').focus();sfx.tap()};
@@ -352,6 +428,7 @@ sheet.addEventListener('click',e=>{if(e.target===sheet)closeS()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!sheet.hidden)closeS()});
 sheet.addEventListener('change',e=>{
   const c=e.target;
+  if(c.id==='duo'){cfg.duo=c.checked;saveCfg();document.body.classList.toggle('duo',cfg.duo);sfx.tap();return}
   if(c.id==='snd'){cfg.sound=c.checked;saveCfg();sfx.tap();return}
   if(c.dataset.id){if(c.checked)delete cfg.off[c.dataset.id];else cfg.off[c.dataset.id]=1;saveCfg();build();sfx.tap()}
 });
@@ -360,8 +437,9 @@ $('xadd').addEventListener('click',()=>{
   cfg.count++;prune();delete done['x'+cfg.count];saveDone();drawNames();build();sfx.tap();
   const inp=$('xname-'+cfg.count);if(inp){inp.focus({preventScroll:true});$('xadd').scrollIntoView({block:'nearest'})}
 });
-$('reset').addEventListener('click',()=>{const s=cfg.sound;cfg=defaults();cfg.sound=s;prune();drawSettings();build();sfx.tap()});
+$('reset').addEventListener('click',()=>{const s=cfg.sound,d=cfg.duo;cfg=defaults();cfg.sound=s;cfg.duo=d;prune();drawSettings();build();sfx.tap()});
 
+document.body.classList.toggle('duo',!!cfg.duo);
 new ResizeObserver(()=>grid.style.setProperty('--gh',grid.clientHeight+'px')).observe(grid);
 build();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
