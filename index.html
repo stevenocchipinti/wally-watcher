@@ -68,7 +68,16 @@ button{font:inherit;cursor:pointer;color:inherit}
 .t::after{content:"Found!";position:absolute;inset-inline-end:5px;inset-block-end:4px;font-weight:800;font-size:13px;color:var(--green);border:3px solid var(--green);border-radius:8px;padding:0 6px;rotate:-12deg;background:light-dark(#fff,#0d2419);opacity:0;scale:1.6;transition:opacity .15s,scale .2s cubic-bezier(.3,1.6,.6,1)}
 .t.on::after{opacity:1;scale:1}
 body.duo .t{touch-action:pan-y}
-.t.one{outline:3px dashed #fff;outline-offset:2px}
+.t.one{outline:3px dashed #fff;outline-offset:-3px}
+.t.duo{animation:duo var(--duo-ms) linear forwards,charge var(--duo-ms) ease-in forwards}
+.t.duo b{animation:grow var(--duo-ms) ease-in forwards}
+@keyframes charge{0%,40%{translate:0 0}50%{translate:-1px 0}60%{translate:1.5px 0}70%{translate:-2px 0}80%{translate:2.5px 0}90%{translate:-2.5px 0}100%{translate:0 0}}
+@keyframes grow{from{scale:1;rotate:0deg}to{scale:1.18;rotate:-14deg}}
+.t .keep{position:absolute;inset-inline-end:5px;inset-block-end:4px;font-weight:800;font-size:13px;color:var(--line);background:#fff;border:3px solid var(--line);border-radius:8px;padding:0 6px;pointer-events:none;animation:keep .5s ease-in-out infinite alternate}
+@keyframes keep{to{scale:1.12}}
+.t.snap b{animation:snap .35s cubic-bezier(.3,1.6,.6,1)}
+@keyframes snap{from{scale:1.3}to{scale:1}}
+@media (prefers-reduced-motion:reduce){.t.duo{animation:duo var(--duo-ms) linear forwards}.t.duo b,.t .keep,.t.snap b{animation:none}}
 .t.duo{background-image:linear-gradient(light-dark(#ffe58a,#5c4c12),light-dark(#ffe58a,#5c4c12));background-repeat:no-repeat;animation:duo var(--duo-ms) linear forwards}
 @keyframes duo{from{background-size:0 100%}to{background-size:100% 100%}}
 .t .hint{position:absolute;inset:0;display:grid;place-items:center;padding:4px;text-align:center;background:light-dark(rgb(255 253 246/.94),rgb(26 44 88/.94));font-weight:800;font-size:clamp(14px,3.8vw,17px);opacity:0;pointer-events:none}
@@ -216,6 +225,16 @@ const sfx={
   tap(){tone(820,0,.06,'sine',.12)},
   clear(){tone(760,0,.32,'triangle',.14,200)},
   group(){[659,784,988,1319].forEach((f,i)=>tone(f,i*.07,.18,'triangle',.17))},
+  // a rising hum while two players hold a tile; returns a stop function
+  charge(ms){
+    const a=audio();if(!a)return()=>{};
+    const o=a.createOscillator(),g=a.createGain(),s=a.currentTime,e=s+ms/1000;
+    o.type='triangle';o.frequency.setValueAtTime(220,s);o.frequency.exponentialRampToValueAtTime(880,e);
+    g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.05,s+.05);g.gain.exponentialRampToValueAtTime(.14,e);
+    o.connect(g).connect(a.destination);o.start(s);o.stop(e+.05);
+    return()=>{try{const t=a.currentTime;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.exponentialRampToValueAtTime(.0001,t+.06);o.stop(t+.08)}catch(e){}};
+  },
+  snap(){tone(1400,0,.04,'square',.08)},
   nope(){tone(330,0,.1,'sine',.14);tone(300,.11,.14,'sine',.12)},
   win(){[523,659,784,1047].forEach((f,i)=>tone(f,i*.09,.2));[523,659,784,1047].forEach(f=>tone(f,.4,.8,'triangle',.07))}
 };
@@ -329,10 +348,18 @@ const pts=new Map();// touching pointer -> tile
 let duo=null,duoT,pair=false;
 const onTile=b=>{let n=0;for(const x of pts.values())if(x===b)n++;return n};
 const touchMarks=()=>{for(const b of grid.querySelectorAll('.t'))b.classList.toggle('one',onTile(b)===1&&!isOn(b.dataset.id))};
-const stopDuo=()=>{clearTimeout(duoT);if(duo)duo.classList.remove('duo');duo=null};
+let hum=()=>{};
+const stopDuo=()=>{clearTimeout(duoT);hum();hum=()=>{};if(duo){duo.classList.remove('duo');duo.querySelector('.keep')?.remove()}duo=null};
+// while both hold: the tile fills, the icon winds up, a hum rises and a "Keep holding!" tag pulses; then it clicks in
 const startDuo=b=>{
-  duo=b;b.classList.add('duo');sfx.tap();
-  duoT=setTimeout(()=>{const t=duo;stopDuo();addOne(t);touchMarks();try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}},DUO_MS);
+  duo=b;b.classList.remove('snap');b.classList.add('duo');
+  b.insertAdjacentHTML('beforeend','<span class="keep" aria-hidden="true">Keep holding!</span>');
+  hum=sfx.charge(DUO_MS);
+  duoT=setTimeout(()=>{
+    const t=duo;stopDuo();sfx.snap();
+    t.classList.remove('snap');void t.offsetWidth;t.classList.add('snap');
+    addOne(t);touchMarks();try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}
+  },DUO_MS);
 };
 const lift=e=>{
   if(!pts.delete(e.pointerId))return;
