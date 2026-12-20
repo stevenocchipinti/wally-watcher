@@ -492,6 +492,9 @@ new ResizeObserver(()=>grid.style.setProperty('--gh',grid.clientHeight+'px')).ob
 build();
 // older iOS Safari ignores the viewport setting, so stop its pinch gesture directly
 for(const ev of ['gesturestart','gesturechange'])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
+// and as a last resort (Chrome's "Force enable zoom" ignores both of the above): cancel any multi-finger move,
+// which is what a pinch is. One-finger scrolling and the two-player hold (pointer events) are unaffected
+document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
