@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Wally Watcher</title>
 <meta name="claude:search" content="Wally Watcher: a one-screen phone checklist for a seek-and-find picture book, with characters in one column and lost objects in the other, each a big tappable sticker-style tile with a drawn icon. Tap a tile to stamp it found, with little sound effects and a small confetti burst when everything is found. A settings panel turns items on or off and adds numbered extra challenges you can name. Bright sky-blue page with chunky outlined cards like a sticker sheet.">
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#3b82f6">
@@ -20,6 +20,8 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
+/* no pinch or double-tap zoom: little fingers kept setting it off */
+html{touch-action:pan-x pan-y}
 body{margin:0;background:var(--bg) radial-gradient(var(--dot) 2px,transparent 2.5px) 0 0/22px 22px;color:var(--ink);font:16px/1.2 "Baloo 2",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 main{height:100%;max-height:100dvh;display:grid;grid-template-rows:auto auto auto 1fr auto;gap:8px;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));max-width:760px;margin:auto}
 header{display:flex;align-items:center;gap:8px}
@@ -488,6 +490,8 @@ $('reset').addEventListener('click',()=>{const s=cfg.sound,d=cfg.duo;cfg=default
 document.body.classList.toggle('duo',!!cfg.duo);
 new ResizeObserver(()=>grid.style.setProperty('--gh',grid.clientHeight+'px')).observe(grid);
 build();
+// older iOS Safari ignores the viewport setting, so stop its pinch gesture directly
+for(const ev of ['gesturestart','gesturechange'])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
