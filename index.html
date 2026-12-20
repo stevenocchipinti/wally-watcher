@@ -21,7 +21,7 @@
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg) radial-gradient(var(--dot) 2px,transparent 2.5px) 0 0/22px 22px;color:var(--ink);font:16px/1.2 "Baloo 2",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
-main{height:100%;max-height:100dvh;display:grid;grid-template-rows:auto auto auto 1fr auto;gap:8px;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));max-width:560px;margin:auto}
+main{height:100%;max-height:100dvh;display:grid;grid-template-rows:auto auto auto 1fr auto;gap:8px;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));max-width:760px;margin:auto}
 header{display:flex;align-items:center;gap:8px}
 h1{margin:0;white-space:nowrap;margin-inline-end:auto;font-size:clamp(24px,7.6vw,34px);letter-spacing:.01em;font-weight:800;line-height:1.05;color:#fff;text-shadow:3px 3px 0 var(--line);-webkit-text-stroke:1.5px var(--line);paint-order:stroke fill}
 #count{flex:none;font-weight:800;font-size:18px;background:var(--acc);color:var(--line);border:3px solid var(--line);border-radius:999px;padding:2px 14px;box-shadow:0 3px 0 var(--line)}
@@ -43,18 +43,19 @@ h1{margin:0;white-space:nowrap;margin-inline-end:auto;font-size:clamp(24px,7.6vw
 .spark{position:absolute;width:9px;height:9px;margin:-4.5px;border:2px solid var(--line);background:var(--acc);rotate:45deg;pointer-events:none;animation:spark .7s ease-out forwards}
 .spark:nth-child(even){background:#fff}
 @keyframes spark{from{transform:rotate(var(--a)) translateX(4px);opacity:1}to{transform:rotate(var(--a)) translateX(34px);opacity:0}}
-.heads h2[hidden]{display:flex;visibility:hidden}
+.heads h2[hidden]{display:none}
 .xh{grid-column:1/-1;align-self:end;padding-top:6px}
-#grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px;align-content:start;overflow-y:auto;padding-bottom:6px;margin-bottom:-6px}
+#grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));--rg:8px;gap:var(--rg) 10px;align-content:start;overflow-y:auto;padding-bottom:6px;margin-bottom:-6px}
 .empty{grid-column:1/-1;align-self:center;text-align:center;color:#fff;font-weight:800;font-size:18px}
 button{font:inherit;cursor:pointer;color:inherit}
 .t{position:relative;display:flex;align-items:center;gap:8px;padding:5px 8px 5px 6px;background:var(--card);border:3px solid var(--line);border-radius:14px;box-shadow:0 4px 0 var(--line);text-align:start;transition:transform .1s,box-shadow .1s;overflow:hidden}
 .t:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
-.t b{flex:none;height:100%;max-height:min(58px,14vw);aspect-ratio:1;border-radius:50%;border:3px solid var(--line);display:grid;place-items:center;background:var(--c)}
+.t{container-type:size}
+.t b{flex:none;height:100%;max-height:clamp(40px,min(68cqh,35cqw),120px);aspect-ratio:1;border-radius:50%;border:3px solid var(--line);display:grid;place-items:center;background:var(--c)}
 .t b{overflow:hidden}
 .t svg{width:88%;height:88%;overflow:visible}
 .t{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
-.t .nm{font-weight:800;font-size:clamp(14px,3.8vw,18px);line-height:1.05;overflow-wrap:anywhere}
+.t .nm{font-weight:800;font-size:clamp(15px,9.5cqw,28px);line-height:1.05;overflow-wrap:anywhere}
 .t .tx{flex:1;display:grid;gap:3px}
 .t .q{display:flex;align-items:center;gap:6px}
 .t .q em{flex:1;height:9px;border:2px solid var(--line);border-radius:999px;background:light-dark(#efe9d8,#0f1d3d);overflow:hidden}
@@ -77,6 +78,18 @@ body.duo .t{touch-action:pan-y}
 @keyframes keep{to{scale:1.12}}
 .t.snap b{animation:snap .35s cubic-bezier(.3,1.6,.6,1)}
 @keyframes snap{from{scale:1.3}to{scale:1}}
+/* tablets: bigger header, labels and button to match the bigger tiles */
+@media (min-width:700px) and (min-height:700px){
+  main{gap:12px;padding-inline:max(20px,env(safe-area-inset-left))}
+  h1{font-size:44px}
+  #count{font-size:24px;padding:3px 18px}
+  #gear{width:52px;height:52px}#gear svg{width:28px;height:28px}
+  .bar{height:16px}
+  .heads h2,.xh{font-size:23px}.heads h2 small,.xh small{font-size:17px}
+  #grid{--rg:12px;column-gap:14px}
+  main #clear{min-height:56px;font-size:21px}
+  .t::after,.t .keep{font-size:19px}
+}
 @media (prefers-reduced-motion:reduce){.t.duo{animation:duo var(--duo-ms) linear forwards}.t.duo b,.t .keep,.t.snap b{animation:none}}
 .t.duo{background-image:linear-gradient(light-dark(#ffe58a,#5c4c12),light-dark(#ffe58a,#5c4c12));background-repeat:no-repeat;animation:duo var(--duo-ms) linear forwards}
 @keyframes duo{from{background-size:0 100%}to{background-size:100% 100%}}
@@ -275,10 +288,12 @@ const build=()=>{
   document.querySelector('.heads').style.display=R?'':'none';
   // the main rows share the list's full height exactly (--gh is kept up to date below);
   // extras use the same tile size and carry on below it, so only they cause scrolling
-  const n=R||XR,rh=`max(56px,calc((var(--gh,540px) - 6px - ${(n-1)*8}px) / ${n}))`;
+  const n=R||XR,rh=`max(56px,calc((var(--gh,540px) - 6px - ${n-1} * var(--rg)) / ${n}))`;
   const rows=[];if(R)rows.push(`repeat(${R},${rh})`);if(X.length)rows.push(`auto repeat(${XR},${rh})`);
   grid.style.gridTemplateRows=rows.join(' ')||'1fr';
-  let h=C.map((it,i)=>tile(it,`${i+1}/1`)).join('')+T.map((it,i)=>tile(it,`${i+1}/2`)).join('');
+  // with only one of the two groups on, it takes the full width
+  const col=(k)=>C.length&&T.length?`${k}`:'1/auto/span 2';
+  let h=C.map((it,i)=>tile(it,`${i+1}/${col(1)}`)).join('')+T.map((it,i)=>tile(it,`${i+1}/${col(2)}`)).join('');
   if(X.length)h+=`<h2 class="xh" style="grid-row:${R+1}">Extras <small data-g="x"></small></h2>`+X.map((it,i)=>tile(it,`${R+2+Math.floor(i/2)}/${i%2+1}`)).join('');
   pts.clear();stopDuo();
   grid.innerHTML=h||'<p class="empty">Nothing to find yet. Tap the cog to choose what goes on the list.</p>';
