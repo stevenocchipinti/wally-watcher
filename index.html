@@ -81,17 +81,19 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
 .sw::before{content:"";box-sizing:border-box;position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;border:2px solid var(--line);transition:translate .15s}
 .sw:checked{background:var(--green)}
 .sw:checked::before{translate:20px 0}
-.step{display:flex;align-items:center;gap:12px}
-.step button,.pbtn{min-width:44px;min-height:44px;border:3px solid var(--line);border-radius:12px;background:var(--acc);color:var(--line);font-weight:800;font-size:22px;box-shadow:0 3px 0 var(--line)}
-.step button:disabled{opacity:.4;cursor:default}
-#xn{font-size:28px;font-weight:800;min-width:2ch;text-align:center}
+.pbtn{min-width:44px;min-height:44px;border:3px solid var(--line);border-radius:12px;background:var(--acc);color:var(--line);font-weight:800;font-size:22px;box-shadow:0 3px 0 var(--line)}
+#xadd{width:100%;min-height:46px;margin-top:10px;border:3px dashed var(--line);border-radius:12px;background:light-dark(#fff6d6,#24365f);font-weight:800;font-size:17px}
+#xadd:disabled{opacity:.4;cursor:default}
 #xnames{display:grid;gap:8px;margin-top:8px}
-#xnames .xr{display:flex;align-items:center;gap:8px;font-weight:800}
+#xnames .xr{display:flex;align-items:center;gap:6px;font-weight:800}
+#xnames .xr>label{flex:none;min-width:2ch}
+#xnames .del{flex:none;width:40px;min-height:44px;display:grid;place-items:center;border:3px solid var(--line);border-radius:10px;background:var(--red);box-shadow:0 3px 0 var(--line);padding:0}
+#xnames .del svg{width:20px;height:20px}
 #xnames .qs{display:flex;align-items:center;gap:4px;flex:none}
 #xnames .qs button{min-width:36px;min-height:44px;border:3px solid var(--line);border-radius:10px;background:var(--acc);color:var(--line);font-weight:800;font-size:20px;box-shadow:0 3px 0 var(--line);padding:0}
 #xnames .qs button:disabled{opacity:.4;cursor:default}
-#xnames .qs output{min-width:3ch;text-align:center;font-size:18px}
-#xnames input{flex:1;font:600 16px system-ui,sans-serif;min-height:44px;padding:6px 10px;border:3px solid var(--line);border-radius:10px;background:light-dark(#fff,#0f1d3d);color:var(--ink)}
+#xnames .qs output{min-width:3.2ch;text-align:center;font-size:18px}
+#xnames input{flex:1;width:0;font:600 16px system-ui,sans-serif;min-height:44px;padding:6px 10px;border:3px solid var(--line);border-radius:10px;background:light-dark(#fff,#0f1d3d);color:var(--ink)}
 .foot{display:flex;gap:10px;margin-top:16px}
 .foot button{flex:1;min-height:48px;border:3px solid var(--line);border-radius:14px;font-weight:800;font-size:17px;box-shadow:0 4px 0 var(--line)}
 #reset{background:light-dark(#fff,#24365f)}
@@ -121,9 +123,9 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
     <h3>Things</h3>
     <div class="rows" id="stt"></div>
     <h3>Extra challenges</h3>
-    <p>Add your own things to find. Give each a name, and use × to set how many to find. On the list, tap a counted tile to add one, tap it once it’s full to start again, or hold it to take one off.</p>
-    <div class="step"><button id="xminus" type="button" aria-label="One fewer extra">−</button><span id="xn" aria-live="polite">0</span><button id="xplus" type="button" aria-label="One more extra">+</button></div>
+    <p>Add your own things to find. Give each a name, and use − / + to set how many to find. On the list, tap a counted tile to add one, tap it once it’s full to start again, or hold it to take one off.</p>
     <div id="xnames"></div>
+    <button id="xadd" type="button">+ Add an extra</button>
     <h3>Sound</h3>
     <label class="row"><span>Sound effects</span><input class="sw" type="checkbox" id="snd"></label>
     <div class="foot"><button id="reset" type="button">Reset settings</button><button id="done" type="button">Done</button></div>
@@ -304,32 +306,42 @@ clear.addEventListener('click',()=>{
 
 /* ---------- settings ---------- */
 const sw=it=>`<label class="row"><span>${esc(it.name)}</span><input class="sw" type="checkbox" data-id="${it.id}" ${cfg.off[it.id]?'':'checked'}></label>`;
+const BIN=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14l-1.2 13H6.2zM3.5 7h17M9 7V4h6v3M10 11v6M14 11v6" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+// take one extra out of the middle: later extras move up a place, keeping their names, amounts and progress
+const removeExtra=i=>{
+  cfg.names.splice(i,1);cfg.qty.splice(i,1);
+  for(let k=i+1;k<=cfg.count;k++){const a='x'+k,b='x'+(k+1);if(done[b]!=null)done[a]=done[b];else delete done[a]}
+  delete done['x'+cfg.count];cfg.count--;prune();
+};
 const drawNames=()=>{
-  $('xn').textContent=cfg.count;$('xminus').disabled=cfg.count<=0;$('xplus').disabled=cfg.count>=MAXX;
-  const box=$('xnames'),have=box.children.length;
-  for(let i=have;i<cfg.count;i++){
-    const l=document.createElement('div');l.className='xr';
-    l.innerHTML=`<label for="xname-${i+1}">${i+1}.</label><input type="text" maxlength="40" placeholder="Extra ${i+1}" id="xname-${i+1}"><span class="qs"><button type="button" aria-label="Find fewer of extra ${i+1}">−</button><output aria-live="polite"></output><button type="button" aria-label="Find more of extra ${i+1}">+</button></span>`;
+  $('xadd').disabled=cfg.count>=MAXX;
+  const box=$('xnames');box.innerHTML='';
+  for(let i=0;i<cfg.count;i++){
+    const id='x'+(i+1),l=document.createElement('div');l.className='xr';
+    l.innerHTML=`<label for="xname-${i+1}">${i+1}.</label><input type="text" maxlength="40" placeholder="Extra ${i+1}" id="xname-${i+1}"><span class="qs"><button type="button" aria-label="Find fewer of extra ${i+1}">−</button><output aria-live="polite"></output><button type="button" aria-label="Find more of extra ${i+1}">+</button></span><button class="del" type="button" aria-label="Remove extra ${i+1}">${BIN}</button>`;
     const inp=l.querySelector('input');inp.value=cfg.names[i]||'';
     inp.addEventListener('input',()=>{cfg.names[i]=inp.value;saveCfg();build()});
     const [dn,up]=l.querySelectorAll('.qs button'),out=l.querySelector('output');
-    const show=()=>{const q=qtyOf('x'+(i+1));out.textContent='×'+q;dn.disabled=q<=1;up.disabled=q>=MAXQ};
+    const show=()=>{const q=qtyOf(id);out.textContent='×'+q;dn.disabled=q<=1;up.disabled=q>=MAXQ};
     const setQ=d=>{
       for(let k=cfg.qty.length;k<i;k++)cfg.qty[k]=1;
-      cfg.qty[i]=Math.max(1,Math.min(MAXQ,qtyOf('x'+(i+1))+d));
-      const id='x'+(i+1);if(done[id]>cfg.qty[i])done[id]=cfg.qty[i];
+      cfg.qty[i]=Math.max(1,Math.min(MAXQ,qtyOf(id)+d));
+      if(done[id]>cfg.qty[i])done[id]=cfg.qty[i];
       saveCfg();saveDone();show();build();sfx.tap();
     };
     dn.addEventListener('click',()=>setQ(-1));up.addEventListener('click',()=>setQ(1));show();
+    l.querySelector('.del').addEventListener('click',()=>{
+      removeExtra(i);drawNames();build();sfx.untick();
+      const next=$('xname-'+Math.min(i+1,cfg.count));(next||$('xadd')).focus({preventScroll:true});
+    });
     box.appendChild(l);
   }
-  while(box.children.length>cfg.count)box.lastChild.remove();
 };
 const drawSettings=()=>{
   $('sc').innerHTML=items.filter(i=>i.g==='c').map(sw).join('');
   $('stt').innerHTML=items.filter(i=>i.g==='t').map(sw).join('');
   $('snd').checked=cfg.sound;
-  $('xnames').innerHTML='';drawNames();
+  drawNames();
 };
 const openS=()=>{drawSettings();sheet.hidden=false;$('close').focus();sfx.tap()};
 const closeS=()=>{sheet.hidden=true;$('gear').focus();sfx.tap()};
@@ -343,9 +355,11 @@ sheet.addEventListener('change',e=>{
   if(c.id==='snd'){cfg.sound=c.checked;saveCfg();sfx.tap();return}
   if(c.dataset.id){if(c.checked)delete cfg.off[c.dataset.id];else cfg.off[c.dataset.id]=1;saveCfg();build();sfx.tap()}
 });
-const setCount=n=>{cfg.count=Math.max(0,Math.min(MAXX,n));prune();drawNames();build();sfx.tap()};
-$('xminus').addEventListener('click',()=>setCount(cfg.count-1));
-$('xplus').addEventListener('click',()=>{setCount(cfg.count+1);const inp=$('xname-'+cfg.count);if(inp)inp.scrollIntoView({block:'nearest'})});
+$('xadd').addEventListener('click',()=>{
+  if(cfg.count>=MAXX)return;
+  cfg.count++;prune();delete done['x'+cfg.count];saveDone();drawNames();build();sfx.tap();
+  const inp=$('xname-'+cfg.count);if(inp){inp.focus({preventScroll:true});$('xadd').scrollIntoView({block:'nearest'})}
+});
 $('reset').addEventListener('click',()=>{const s=cfg.sound;cfg=defaults();cfg.sound=s;prune();drawSettings();build();sfx.tap()});
 
 new ResizeObserver(()=>grid.style.setProperty('--gh',grid.clientHeight+'px')).observe(grid);
