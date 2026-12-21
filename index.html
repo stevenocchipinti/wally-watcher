@@ -25,12 +25,14 @@ html{touch-action:pan-x pan-y}
 body{margin:0;background:var(--bg) radial-gradient(var(--dot) 2px,transparent 2.5px) 0 0/22px 22px;color:var(--ink);font:16px/1.2 "Baloo 2",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 main{height:100%;max-height:100dvh;display:grid;grid-template-rows:auto auto auto 1fr auto;gap:8px;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));max-width:760px;margin:auto}
 header{display:flex;align-items:center;gap:8px}
-h1{margin:0;white-space:nowrap;margin-inline-end:auto;font-size:clamp(24px,7.6vw,34px);letter-spacing:.01em;font-weight:800;line-height:1.05;color:#fff;text-shadow:3px 3px 0 var(--line);-webkit-text-stroke:1.5px var(--line);paint-order:stroke fill}
+h1{margin:0;white-space:nowrap;margin-inline-end:auto;font-size:clamp(22px,6.6vw,34px);letter-spacing:.01em;font-weight:800;line-height:1.05;color:#fff;text-shadow:3px 3px 0 var(--line);-webkit-text-stroke:1.5px var(--line);paint-order:stroke fill}
 #count{flex:none;font-weight:800;font-size:18px;background:var(--acc);color:var(--line);border:3px solid var(--line);border-radius:999px;padding:2px 14px;box-shadow:0 3px 0 var(--line)}
 #count.win{animation:pop .5s cubic-bezier(.3,1.6,.6,1)}
 @keyframes pop{0%{scale:.6}100%{scale:1}}
-#gear{flex:none;width:40px;height:40px;display:grid;place-items:center;border:3px solid var(--line);border-radius:50%;background:#fff;box-shadow:0 3px 0 var(--line);padding:0}
-#gear svg{width:22px;height:22px}
+#gear,#who{flex:none;width:40px;height:40px;display:grid;place-items:center;border:3px solid var(--line);border-radius:50%;background:#fff;box-shadow:0 3px 0 var(--line);padding:0}
+#gear svg,#who svg{width:22px;height:22px}
+#who svg{width:26px;height:26px}
+#who .two{display:none}#who[aria-pressed=true] .one{display:none}#who[aria-pressed=true] .two{display:inline}#who[aria-pressed=true]{background:var(--acc)}
 .bar{height:12px;border:3px solid var(--line);border-radius:999px;background:var(--card);overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:repeating-linear-gradient(-45deg,var(--acc) 0 8px,#ffb703 8px 16px);transition:width .3s}
 .heads{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -85,7 +87,7 @@ body.duo .t{touch-action:pan-y}
   main{gap:12px;padding-inline:max(20px,env(safe-area-inset-left))}
   h1{font-size:44px}
   #count{font-size:24px;padding:3px 18px}
-  #gear{width:52px;height:52px}#gear svg{width:28px;height:28px}
+  #gear,#who{width:52px;height:52px}#gear svg{width:28px;height:28px}#who svg{width:34px;height:34px}
   .bar{height:16px}
   .heads h2,.xh{font-size:23px}.heads h2 small,.xh small{font-size:17px}
   #grid{--rg:12px;column-gap:14px}
@@ -148,6 +150,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
   <header>
     <h1>Wally Watcher</h1>
     <div id="count" aria-live="polite">0/10</div>
+    <button id="who" type="button" aria-label="Two-player mode" aria-pressed="false"><svg class="one" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="#8ecae6" stroke="#14181f" stroke-width="1.6" stroke-linejoin="round"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0z" fill="#8ecae6" stroke="#14181f" stroke-width="1.6" stroke-linejoin="round"/></svg><svg class="two" viewBox="0 0 24 24" aria-hidden="true"><circle cx="16" cy="8" r="3.4" fill="#ffadad" stroke="#14181f" stroke-width="1.6" stroke-linejoin="round"/><path d="M10 20.5a6 6 0 0 1 12 0z" fill="#ffadad" stroke="#14181f" stroke-width="1.6" stroke-linejoin="round"/><circle cx="8" cy="9" r="3.4" fill="#8ecae6" stroke="#14181f" stroke-width="1.6" stroke-linejoin="round"/><path d="M2 21.5a6 6 0 0 1 12 0z" fill="#8ecae6" stroke="#14181f" stroke-width="1.6" stroke-linejoin="round"/></svg></button>
     <button id="gear" type="button" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z M10.3 2h3.4l.5 2.6 1.8.8 2.2-1.5 2.4 2.4-1.5 2.2.8 1.8 2.6.5v3.4l-2.6.5-.8 1.8 1.5 2.2-2.4 2.4-2.2-1.5-1.8.8-.5 2.6h-3.4l-.5-2.6-1.8-.8-2.2 1.5-2.4-2.4 1.5-2.2-.8-1.8L2 13.7v-3.4l2.6-.5.8-1.8-1.5-2.2 2.4-2.4 2.2 1.5 1.8-.8z" fill="#ffd23f" fill-rule="evenodd" stroke="#14181f" stroke-width="1.8" stroke-linejoin="round"/></svg></button>
   </header>
   <div class="bar" aria-hidden="true"><i id="fill"></i></div>
@@ -165,9 +168,6 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
     <p>Name your own things to find, and set how many. Hold a tile to take one off.</p>
     <div id="xnames"></div>
     <button id="xadd" type="button">+ Add an extra</button>
-    <h3>Playing together</h3>
-    <label class="row"><span>Two-player mode</span><input class="sw" type="checkbox" id="duo"></label>
-    <p>Both players keep a finger on a tile for a moment to tick it.</p>
     <h3>Sound</h3>
     <label class="row"><span>Sound effects</span><input class="sw" type="checkbox" id="snd"></label>
     <div class="foot"><button id="reset" type="button">Reset settings</button><button id="done" type="button">Done</button></div>
@@ -464,7 +464,7 @@ const drawNames=()=>{
 };
 const drawSettings=()=>{
   $('sg').innerHTML=GROUPS.map(sw).join('');
-  $('snd').checked=cfg.sound;$('duo').checked=cfg.duo;
+  $('snd').checked=cfg.sound;
   drawNames();
 };
 const openS=()=>{drawSettings();sheet.hidden=false;$('close').focus();sfx.tap()};
@@ -476,7 +476,6 @@ sheet.addEventListener('click',e=>{if(e.target===sheet)closeS()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!sheet.hidden)closeS()});
 sheet.addEventListener('change',e=>{
   const c=e.target;
-  if(c.id==='duo'){cfg.duo=c.checked;saveCfg();document.body.classList.toggle('duo',cfg.duo);sfx.tap();return}
   if(c.id==='snd'){cfg.sound=c.checked;saveCfg();sfx.tap();return}
   if(c.dataset.grp){for(const id of GROUPS[c.dataset.grp].ids){if(c.checked)delete cfg.off[id];else cfg.off[id]=1}saveCfg();build();sfx.tap()}
 });
@@ -487,7 +486,9 @@ $('xadd').addEventListener('click',()=>{
 });
 $('reset').addEventListener('click',()=>{const s=cfg.sound,d=cfg.duo;cfg=defaults();cfg.sound=s;cfg.duo=d;prune();drawSettings();build();sfx.tap()});
 
-document.body.classList.toggle('duo',!!cfg.duo);
+const setDuo=on=>{cfg.duo=on;document.body.classList.toggle('duo',on);$('who').setAttribute('aria-pressed',on)};
+$('who').addEventListener('click',()=>{setDuo(!cfg.duo);saveCfg();sfx.tap()});
+setDuo(!!cfg.duo);
 new ResizeObserver(()=>grid.style.setProperty('--gh',grid.clientHeight+'px')).observe(grid);
 build();
 // older iOS Safari ignores the viewport setting, so stop its pinch gesture directly
