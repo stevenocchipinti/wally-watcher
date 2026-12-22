@@ -72,16 +72,22 @@ button{font:inherit;cursor:pointer;color:inherit}
 .t.on .q{visibility:hidden}
 .t::after{content:"Found!";position:absolute;inset-inline-end:12px;inset-block-end:12px;font-weight:800;font-size:15px;color:var(--green);border:3px solid var(--green);border-radius:8px;padding:0 6px;rotate:-12deg;background:light-dark(#fff,#0d2419);opacity:0;scale:1.6;transition:opacity .15s,scale .2s cubic-bezier(.3,1.6,.6,1)}
 .t.on::after{opacity:1;scale:1}
-body.duo .t{touch-action:pan-y}
-.t.one{outline:3px dashed #fff;outline-offset:-3px}
-.t.duo{animation:duo var(--duo-ms) linear forwards,charge var(--duo-ms) ease-in forwards}
-.t.duo b{animation:grow var(--duo-ms) ease-in forwards}
-@keyframes charge{0%,40%{translate:0 0}50%{translate:-1px 0}60%{translate:1.5px 0}70%{translate:-2px 0}80%{translate:2.5px 0}90%{translate:-2.5px 0}100%{translate:0 0}}
-@keyframes grow{from{scale:1;rotate:0deg}to{scale:1.18;rotate:-14deg}}
-.t .keep{position:absolute;inset-inline-end:12px;inset-block-end:12px;font-weight:800;font-size:13px;color:var(--line);background:#fff;border:3px solid var(--line);border-radius:8px;padding:0 6px;pointer-events:none;animation:keep .5s ease-in-out infinite alternate}
-@keyframes keep{to{scale:1.12}}
-.t.snap b{animation:snap .35s cubic-bezier(.3,1.6,.6,1)}
-@keyframes snap{from{scale:1.3}to{scale:1}}
+/* two-player mode: a held tile grows into a big card, and a friend taps anywhere on screen */
+body.duo .t{touch-action:none}
+#big{position:fixed;inset:0;z-index:15;display:grid;place-items:center;padding:max(16px,4dvh) 16px;background:rgb(20 24 31/.45);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#big[hidden]{display:none}
+#big .card{position:relative;width:min(100%,600px);height:min(100%,720px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3dvh;padding:16px;background:var(--card);border:4px solid var(--line);border-radius:28px;box-shadow:0 8px 0 var(--line);overflow:hidden;transform-origin:0 0}
+#big b{width:min(60vw,36dvh);aspect-ratio:1;border-radius:50%;border:4px solid var(--line);display:grid;place-items:center;background:var(--c)}
+#big b svg{width:88%;height:88%;overflow:visible}
+#big .nm{font-weight:800;font-size:clamp(28px,9vw,52px);line-height:1.05;text-align:center;overflow-wrap:anywhere}
+#big .ask{font-weight:800;font-size:clamp(20px,6vw,32px);text-align:center;color:var(--line);background:var(--acc);border:3px solid var(--line);border-radius:999px;padding:4px 20px;animation:keep .5s ease-in-out infinite alternate}
+@keyframes keep{to{scale:1.1}}
+#big .card::after{content:"Found!";position:absolute;inset-inline-end:24px;inset-block-end:24px;font-weight:800;font-size:clamp(26px,8vw,44px);color:var(--green);border:4px solid var(--green);border-radius:12px;padding:0 12px;rotate:-12deg;background:light-dark(#fff,#0d2419);opacity:0;scale:1.6;transition:opacity .15s,scale .25s cubic-bezier(.3,1.6,.6,1)}
+#big.got .card{background:light-dark(#dcf5e4,#143a2a)}
+#big.got .card::after{opacity:1;scale:1}
+#big.got .ask{visibility:hidden}
+#big.got b{animation:snap .35s cubic-bezier(.3,1.6,.6,1)}
+@keyframes snap{from{scale:1.25}to{scale:1}}
 /* tablets: bigger header, labels and button to match the bigger tiles */
 @media (min-width:700px) and (min-height:700px){
   main{gap:12px;padding-inline:max(20px,env(safe-area-inset-left))}
@@ -92,11 +98,9 @@ body.duo .t{touch-action:pan-y}
   .heads h2,.xh{font-size:23px}.heads h2 small,.xh small{font-size:17px}
   #grid{--rg:12px;column-gap:14px}
   main #clear{min-height:56px;font-size:21px}
-  .t::after,.t .keep{font-size:19px}
+  .t::after{font-size:19px}
 }
-@media (prefers-reduced-motion:reduce){.t.duo{animation:duo var(--duo-ms) linear forwards}.t.duo b,.t .keep,.t.snap b{animation:none}}
-.t.duo{background-image:linear-gradient(light-dark(#ffe58a,#5c4c12),light-dark(#ffe58a,#5c4c12));background-repeat:no-repeat;animation:duo var(--duo-ms) linear forwards}
-@keyframes duo{from{background-size:0 100%}to{background-size:100% 100%}}
+@media (prefers-reduced-motion:reduce){#big .ask,#big.got b{animation:none}}
 .t .hint{position:absolute;inset:0;display:grid;place-items:center;padding:4px;text-align:center;background:light-dark(rgb(255 253 246/.94),rgb(26 44 88/.94));font-weight:800;font-size:clamp(14px,3.8vw,17px);opacity:0;pointer-events:none}
 .t.nudge{animation:shake .35s}
 .t.nudge .hint{animation:hint 1.6s}
@@ -142,7 +146,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
 #reset{background:light-dark(#fff,#24365f)}
 #done{background:var(--green);color:#fff}
 .pbtn{font-size:17px;padding:0 14px;background:var(--green);color:#fff}
-@media(prefers-reduced-motion:reduce){.t,.t::after,.bar i,.t .q i,#clear,.sw,.sw::before{transition:none}.panel,#count.win,.t.bump .q small,.cheer,.t.nudge,.t.nudge .hint{animation:none}.spark{display:none}.t.duo{animation:none;background-size:100% 100%}}
+@media(prefers-reduced-motion:reduce){.t,.t::after,.bar i,.t .q i,#clear,.sw,.sw::before{transition:none}.panel,#count.win,.t.bump .q small,.cheer,.t.nudge,.t.nudge .hint{animation:none}.spark{display:none}}
 </style>
 </head>
 <body>
@@ -158,6 +162,8 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
   <div id="grid"></div>
   <button id="clear" type="button">Clear all</button>
 </main>
+
+<div id="big" hidden><div class="card"><b></b><span class="nm"></span><span class="ask">Friend, tap!</span></div></div>
 
 <div id="sheet" hidden>
   <div class="panel" role="dialog" aria-modal="true" aria-labelledby="st">
@@ -239,15 +245,6 @@ const sfx={
   tap(){tone(820,0,.06,'sine',.12)},
   clear(){tone(760,0,.32,'triangle',.14,200)},
   group(){[659,784,988,1319].forEach((f,i)=>tone(f,i*.07,.18,'triangle',.17))},
-  // a rising hum while two players hold a tile; returns a stop function
-  charge(ms){
-    const a=audio();if(!a)return()=>{};
-    const o=a.createOscillator(),g=a.createGain(),s=a.currentTime,e=s+ms/1000;
-    o.type='triangle';o.frequency.setValueAtTime(220,s);o.frequency.exponentialRampToValueAtTime(880,e);
-    g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.05,s+.05);g.gain.exponentialRampToValueAtTime(.14,e);
-    o.connect(g).connect(a.destination);o.start(s);o.stop(e+.05);
-    return()=>{try{const t=a.currentTime;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.exponentialRampToValueAtTime(.0001,t+.06);o.stop(t+.08)}catch(e){}};
-  },
   snap(){tone(1400,0,.04,'square',.08)},
   nope(){tone(330,0,.1,'sine',.14);tone(300,.11,.14,'sine',.12)},
   win(){[523,659,784,1047].forEach((f,i)=>tone(f,i*.09,.2));[523,659,784,1047].forEach(f=>tone(f,.4,.8,'triangle',.07))}
@@ -296,7 +293,7 @@ const build=()=>{
   const col=(k)=>C.length&&T.length?`${k}`:'1/auto/span 2';
   let h=C.map((it,i)=>tile(it,`${i+1}/${col(1)}`)).join('')+T.map((it,i)=>tile(it,`${i+1}/${col(2)}`)).join('');
   if(X.length)h+=`<h2 class="xh" style="grid-row:${R+1}">Extras <small data-g="x"></small></h2>`+X.map((it,i)=>tile(it,`${R+2+Math.floor(i/2)}/${i%2+1}`)).join('');
-  pts.clear();stopDuo();
+  closeBig(true);
   grid.innerHTML=h||'<p class="empty">Nothing to find yet. Tap the cog to choose what goes on the list.</p>';
   mark();
 };
@@ -341,11 +338,11 @@ const addOne=b=>{
   else groupDone?sfx.group():sfx.tick();
 };
 const nudge=b=>{
-  if(!b.querySelector('.hint'))b.insertAdjacentHTML('beforeend','<span class="hint" aria-hidden="true">Both hold it together!</span>');
+  if(!b.querySelector('.hint'))b.insertAdjacentHTML('beforeend','<span class="hint" aria-hidden="true">Hold it, then a friend taps!</span>');
   b.classList.remove('nudge');void b.offsetWidth;b.classList.add('nudge');sfx.nope();
 };
 // tap: add one; tap a full tile: start it again from zero.
-// In two-player mode a one-finger tap only explains what to do (a mouse or keyboard still works, for grown-ups)
+// In two-player mode a quick tap only explains what to do (a mouse or keyboard still works, for grown-ups)
 let lastType='mouse',quiet=0;
 grid.addEventListener('click',e=>{
   const b=e.target.closest('.t');if(!b)return;
@@ -357,43 +354,61 @@ grid.addEventListener('click',e=>{
   addOne(b);
 });
 
-/* ---------- two-player mode: two fingers on one tile, held for a moment ---------- */
-const DUO_MS=800;
-document.documentElement.style.setProperty('--duo-ms',DUO_MS+'ms');
-const pts=new Map();// touching pointer -> tile
-let duo=null,duoT,pair=false;
-const onTile=b=>{let n=0;for(const x of pts.values())if(x===b)n++;return n};
-const touchMarks=()=>{for(const b of grid.querySelectorAll('.t'))b.classList.toggle('one',onTile(b)===1&&!isOn(b.dataset.id))};
-let hum=()=>{};
-const stopDuo=()=>{clearTimeout(duoT);hum();hum=()=>{};if(duo){duo.classList.remove('duo');duo.querySelector('.keep')?.remove()}duo=null};
-// while both hold: the tile fills, the icon winds up, a hum rises and a "Keep holding!" tag pulses; then it clicks in
-const startDuo=b=>{
-  duo=b;b.classList.remove('snap');b.classList.add('duo');
-  b.insertAdjacentHTML('beforeend','<span class="keep" aria-hidden="true">Keep holding!</span>');
-  hum=sfx.charge(DUO_MS);
-  duoT=setTimeout(()=>{
-    const t=duo;stopDuo();sfx.snap();
-    t.classList.remove('snap');void t.offsetWidth;t.classList.add('snap');
-    addOne(t);touchMarks();try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}
-  },DUO_MS);
+/* ---------- two-player mode: one child holds a tile, it grows into a big card, the other taps anywhere ---------- */
+const big=$('big'),card=big.querySelector('.card');
+const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+let first=null,grew=false,bigFor=null,bigDone=false,growT,shutT;
+// the card flies out of (and back into) the tile it came from
+const fromTile=b=>{const r=b.getBoundingClientRect(),c=card.getBoundingClientRect();
+  return `translate(${r.left-c.left}px,${r.top-c.top}px) scale(${r.width/c.width},${r.height/c.height})`};
+const openBig=b=>{
+  bigFor=b;bigDone=false;grew=true;
+  card.style.setProperty('--c',b.style.getPropertyValue('--c'));
+  card.querySelector('b').innerHTML=b.querySelector('b').innerHTML;
+  card.querySelector('.nm').textContent=b.querySelector('.nm').textContent;
+  clearTimeout(shutT);for(const a of [...card.getAnimations(),...big.getAnimations()])a.cancel();
+  big.classList.remove('got');big.hidden=false;sfx.tap();
+  if(calm())return;
+  card.animate([{transform:fromTile(b)},{transform:'none'}],{duration:260,easing:'cubic-bezier(.3,1.3,.6,1)'});
+  big.animate([{backgroundColor:'transparent'},{}],{duration:200});
 };
-const lift=e=>{
-  if(!pts.delete(e.pointerId))return;
-  if(duo&&onTile(duo)<2)stopDuo();
-  // the lift after a two-finger hold also sends a click: ignore it
-  if(!pts.size&&pair){pair=false;quiet=performance.now()+450}
-  touchMarks();
+const closeBig=(now=false)=>{
+  clearTimeout(shutT);if(!bigFor)return;
+  const b=bigFor;bigFor=null;
+  if(now||calm()||!b.isConnected){big.hidden=true;return}
+  card.animate([{transform:'none'},{transform:fromTile(b),opacity:.6}],{duration:200,easing:'ease-in',fill:'forwards'});
+  big.animate([{},{backgroundColor:'transparent'}],{duration:200,fill:'forwards'});
+  // a timer, not the animation's end, so it can never be left open
+  shutT=setTimeout(()=>{if(bigFor)return;big.hidden=true;for(const a of [...card.getAnimations(),...big.getAnimations()])a.cancel()},200);
 };
-for(const ev of ['pointerup','pointercancel'])grid.addEventListener(ev,lift);
+const startGrow=(e,b)=>{
+  if(first!==null)return;
+  first=e.pointerId;grew=false;clearTimeout(growT);
+  growT=setTimeout(()=>{if(first===e.pointerId)openBig(b)},140);
+};
+// the friend's tap: anywhere on screen counts, as long as the first child is still holding
+big.addEventListener('pointerdown',e=>{
+  if(!bigFor||bigDone||e.pointerId===first)return;
+  if(first===null)return closeBig();// in case a lift went missing, a tap never leaves it stuck open
+  bigDone=true;big.classList.add('got');sfx.snap();addOne(bigFor);
+  try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}
+  shutT=setTimeout(closeBig,900);
+});
+big.addEventListener('contextmenu',e=>e.preventDefault());
+for(const ev of ['pointerup','pointercancel'])addEventListener(ev,e=>{
+  if(e.pointerId!==first)return;
+  first=null;clearTimeout(growT);
+  if(!grew)return;// a quick tap: the click explains what to do
+  quiet=performance.now()+450;// and the click that follows a hold is ignored
+  if(!bigDone)closeBig();
+});
+
 // hold a tile to take one off (fixes a mis-tap without starting over)
 let hold,held=false,hx,hy;
 const stopHold=()=>clearTimeout(hold);
 grid.addEventListener('pointerdown',e=>{
   const b=e.target.closest('.t');lastType=e.pointerType;
-  if(cfg.duo&&b&&e.pointerType!=='mouse'){
-    pts.set(e.pointerId,b);touchMarks();
-    if(onTile(b)>=2){stopHold();pair=true;if(!duo&&!isOn(b.dataset.id))startDuo(b);return}
-  }
+  if(cfg.duo&&b&&e.pointerType!=='mouse'&&!isOn(b.dataset.id)){stopHold();held=false;startGrow(e,b);return}
   held=false;stopHold();if(!b)return;
   hx=e.clientX;hy=e.clientY;
   hold=setTimeout(()=>{
@@ -494,7 +509,7 @@ build();
 // older iOS Safari ignores the viewport setting, so stop its pinch gesture directly
 for(const ev of ['gesturestart','gesturechange'])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
 // and as a last resort (Chrome's "Force enable zoom" ignores both of the above): cancel any multi-finger move,
-// which is what a pinch is. One-finger scrolling and the two-player hold (pointer events) are unaffected
+// which is what a pinch is. One-finger scrolling and the two-player card (pointer events) are unaffected
 document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }

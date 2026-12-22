@@ -1,7 +1,7 @@
 // Network first: online visits always get the latest files (and refresh the
 // saved copy); the saved copy is only used when there is no connection.
 // Bump the version if you add or rename files.
-const CACHE = 'wally-watcher-v5';
+const CACHE = 'wally-watcher-v6';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'fonts/baloo2.woff2', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
