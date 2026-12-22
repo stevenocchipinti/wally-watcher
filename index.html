@@ -73,7 +73,7 @@ button{font:inherit;cursor:pointer;color:inherit}
 .t::after{content:"Found!";position:absolute;inset-inline-end:12px;inset-block-end:12px;font-weight:800;font-size:15px;color:var(--green);border:3px solid var(--green);border-radius:8px;padding:0 6px;rotate:-12deg;background:light-dark(#fff,#0d2419);opacity:0;scale:1.6;transition:opacity .15s,scale .2s cubic-bezier(.3,1.6,.6,1)}
 .t.on::after{opacity:1;scale:1}
 /* two-player mode: a held tile grows into a big card, and a friend taps anywhere on screen */
-body.duo .t{touch-action:none}
+body.duo .t{touch-action:pan-y}
 #big{position:fixed;inset:0;z-index:15;display:grid;place-items:center;padding:max(16px,4dvh) 16px;background:rgb(20 24 31/.45);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #big[hidden]{display:none}
 #big .card{position:relative;width:min(100%,600px);height:min(100%,720px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3dvh;padding:16px;background:var(--card);border:4px solid var(--line);border-radius:28px;box-shadow:0 8px 0 var(--line);overflow:hidden;transform-origin:0 0}
@@ -381,9 +381,11 @@ const closeBig=(now=false)=>{
   // a timer, not the animation's end, so it can never be left open
   shutT=setTimeout(()=>{if(bigFor)return;big.hidden=true;for(const a of [...card.getAnimations(),...big.getAnimations()])a.cancel()},200);
 };
+// a finger that moves off straight away is scrolling the list, so the card only opens for one that stays put
+let gx,gy;
 const startGrow=(e,b)=>{
   if(first!==null)return;
-  first=e.pointerId;grew=false;clearTimeout(growT);
+  first=e.pointerId;grew=false;clearTimeout(growT);gx=e.clientX;gy=e.clientY;
   growT=setTimeout(()=>{if(first===e.pointerId)openBig(b)},140);
 };
 // the friend's tap: anywhere on screen counts, as long as the first child is still holding
@@ -395,6 +397,7 @@ big.addEventListener('pointerdown',e=>{
   shutT=setTimeout(closeBig,900);
 });
 big.addEventListener('contextmenu',e=>e.preventDefault());
+addEventListener('pointermove',e=>{if(e.pointerId===first&&!grew&&Math.hypot(e.clientX-gx,e.clientY-gy)>12){first=null;clearTimeout(growT)}});
 for(const ev of ['pointerup','pointercancel'])addEventListener(ev,e=>{
   if(e.pointerId!==first)return;
   first=null;clearTimeout(growT);
@@ -510,7 +513,8 @@ build();
 for(const ev of ['gesturestart','gesturechange'])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
 // and as a last resort (Chrome's "Force enable zoom" ignores both of the above): cancel any multi-finger move,
 // which is what a pinch is. One-finger scrolling and the two-player card (pointer events) are unaffected
-document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
+document.addEventListener('touchmove',e=>{if(e.touches.length>1||bigFor)e.preventDefault()},{passive:false});
+// (and while the big card is open, a sliding finger mustn't scroll the list and cancel the hold)
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
